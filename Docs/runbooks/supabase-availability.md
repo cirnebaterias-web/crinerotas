@@ -66,14 +66,16 @@ O resumo do job contém somente fase, classificação, estado, tentativas e indi
 ## Rotação e revogação
 
 1. Crie um novo token dedicado com o mesmo escopo mínimo.
-2. Atualize `SUPABASE_PROD_MANAGEMENT_TOKEN` no GitHub sem imprimir seu valor.
-3. Execute o workflow manual e confirme o caminho saudável.
-4. Revogue o token anterior no Supabase.
-5. Para a chave publicável, atualize o secret e repita o smoke antes de revogar a chave anterior.
+2. Antes de alterar o GitHub, use o token novo em uma consulta somente leitura à Management API (`GET /v1/projects`). Confirme que a resposta contém o `SUPABASE_PROD_PROJECT_REF` esperado e não expõe projetos fora do escopo pretendido; não imprima nem persista o token.
+3. No Dashboard do Supabase, confirme no token novo o recurso restrito ao projeto de produção, `Projects (account-wide)` somente leitura e `Project settings` com leitura e escrita — permissão necessária para restaurar. As demais permissões devem permanecer sem acesso.
+4. Atualize `SUPABASE_PROD_MANAGEMENT_TOKEN` no GitHub sem imprimir seu valor. O caminho saudável do workflow não usa a Management API e, isoladamente, não valida esse token.
+5. Execute o workflow manual e confirme o caminho saudável.
+6. Somente após as verificações separadas do token e do workflow, revogue o token anterior no Supabase.
+7. Para a chave publicável, atualize o secret e repita o smoke antes de revogar a chave anterior.
 
 ## Desativação e rollback
 
-Para interromper somente a agenda, desabilite o workflow `Supabase availability` no GitHub Actions. Isso preserva o código e permite execução manual posterior.
+Para interromper somente a agenda e preservar execuções manuais, remova temporariamente apenas o gatilho `schedule` do workflow no branch padrão, mantendo `workflow_dispatch`, por meio de PR revisado. Para uma pausa emergencial pela interface do GitHub Actions, desabilite o workflow inteiro; nesse caso, ele precisa ser reabilitado antes de qualquer execução manual. Para retomar a agenda, restaure o gatilho `schedule` e confirme um smoke manual.
 
 Para remover a superfície de banco, aplique `supabase/rollbacks/20261124140000_supabase_availability_probe.rollback.sql` pelo processo controlado de migração. O rollback remove a função e revoga o `USAGE` de `anon` no schema `api`. Depois, remova ou reverta o workflow e apague os secrets/variables que não tiverem outro consumidor.
 
