@@ -1,0 +1,43 @@
+schema: 1
+story: '4.47'
+story_title: 'Disponibilidade automatizada e autorrecuperação do Supabase'
+gate: PASS
+status_reason: 'Os 13 critérios estão atendidos no SHA revisado: CodeRabbit final sem achados, CI completo aprovado e smoke manual em master confirmou healthy/ACTIVE_HEALTHY sem expor segredos.'
+reviewer: 'Quinn (Test Architect)'
+reviewed_revision: 'commit:72015343115421daafe0d1fbeff2fe569c68417d'
+updated: '2026-12-15T16:39:53-03:00'
+top_issues: []
+waiver: { active: false }
+quality_score: 100
+expires: '2026-12-29T16:39:53-03:00'
+evidence:
+  tests_reviewed: 23
+  risks_identified: 4
+  independent_qa:
+    focused_unit: '9/9 PASS; cobre probe saudável, retry transitório, restauração INACTIVE, recuperação em andamento sem duplicação, estado desconhecido, ACTIVE_HEALTHY inacessível, timeout, redação e configuração incompatível.'
+    database_contract: '13 asserções pgTAP revisadas; o CI isolado validou função, retorno mínimo, SECURITY INVOKER, estabilidade e grants restritos.'
+    local_gates: 'Lint, typecheck, 1014 testes unitários (1 skipped), build, denylist, secret scan e diff-check aprovados.'
+    remote_ci: 'SUCCESS; PR #41, run 49626747095, 9m06s; inclui Supabase isolado, pgTAP/integrações, browser offline, imagem e canário HTTP.'
+    production_smoke: 'SUCCESS; run 49629334088 em master, 13s; classification=healthy, projectStatus=ACTIVE_HEALTHY, uma tentativa, sem restauração.'
+    coderabbit: 'Revisão final dos 11 arquivos contra master concluída com zero achados após correção dos três apontamentos anteriores.'
+  trace:
+    ac_covered: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    ac_gaps: []
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Probe sem dados comerciais, grants explícitos, credenciais segregadas por host, segredo escaneado, logs sanitizados e PAT restrito ao projeto/permissões mínimas.'
+  performance:
+    status: PASS
+    notes: 'Probe SQL constante e mínimo; três tentativas e polling possuem intervalos, timeout e orçamento total limitados; smoke saudável concluiu em 13s.'
+  reliability:
+    status: PASS
+    notes: 'Fluxo fail-closed, restauração somente para INACTIVE, idempotência, verificação pós-recuperação e concorrência sem sobreposição foram cobertos e o smoke real passou.'
+  maintainability:
+    status: PASS
+    notes: 'CLI observável com JSON estável, dependências injetáveis, testes determinísticos, migration/rollback pareados e runbook operacional completo.'
+recommendations:
+  immediate: []
+  future: []
+limitations:
+  - 'O daemon Docker local estava indisponível no host de desenvolvimento; o CI remoto executou com sucesso a suíte de banco em Supabase isolado no SHA mesclado.'
