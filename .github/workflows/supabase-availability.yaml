@@ -16,7 +16,7 @@ jobs:
   monitor:
     name: Probe and recover production database
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       SUPABASE_PROD_URL: ${{ vars.SUPABASE_PROD_URL }}
       SUPABASE_PROD_PROJECT_REF: ${{ vars.SUPABASE_PROD_PROJECT_REF }}
