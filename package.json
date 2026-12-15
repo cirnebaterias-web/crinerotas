@@ -72,6 +72,7 @@
     "ops:visits": "tsx apps/cli/src/visits-cli.ts",
     "ops:stock-insights": "tsx apps/cli/src/stock-insights-cli.ts",
     "ops:backup:verify": "tsx scripts/backup-verify-cli.ts",
+    "ops:supabase:availability": "node scripts/supabase-availability-monitor.ts",
     "ops:vps:preflight": "tsx scripts/pilot-vps-preflight-cli.ts",
     "ops:scrap:restore-drill": "tsx scripts/scrap-full-restore-drill.ts",
     "catalog:products:validate": "python scripts/product-catalog-cli.py validate \"Docs/Base produtos Clarios.xlsx\"",

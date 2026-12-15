@@ -1,0 +1,43 @@
+name: Supabase availability
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-availability-production
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    name: Probe and recover production database
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SUPABASE_PROD_URL: ${{ vars.SUPABASE_PROD_URL }}
+      SUPABASE_PROD_PROJECT_REF: ${{ vars.SUPABASE_PROD_PROJECT_REF }}
+      SUPABASE_PROD_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PROD_PUBLISHABLE_KEY }}
+      SUPABASE_PROD_MANAGEMENT_TOKEN: ${{ secrets.SUPABASE_PROD_MANAGEMENT_TOKEN }}
+    steps:
+      - name: Checkout
+        # v7.0.1, verified through the official release/commit API on 2026-09-09.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        # v7.0.0, verified through the official release/commit API on 2026-09-09.
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "24.19.0"
+
+      - name: Probe database and recover an inactive project
+        run: node scripts/supabase-availability-monitor.ts --restore --json
+
+      - name: Raise operational alert
+        if: failure()
+        run: echo "::error title=Supabase indisponivel::O monitor de producao falhou. Consulte o resumo desta execucao."

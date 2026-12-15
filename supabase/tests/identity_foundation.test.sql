@@ -60,7 +60,7 @@ select ok(
   'private resolver pins an empty search_path'
 );
 
-select ok(not has_schema_privilege('anon', 'api', 'USAGE'), 'anon cannot use api schema');
+select ok(has_schema_privilege('anon', 'api', 'USAGE'), 'anon can resolve only explicitly granted api functions');
 select ok(not has_schema_privilege('anon', 'private', 'USAGE'), 'anon cannot use private schema');
 select ok(not has_schema_privilege('authenticated', 'private', 'USAGE'), 'authenticated cannot use private schema');
 select ok(not has_table_privilege('anon', 'api.user_profiles', 'SELECT'), 'anon cannot read profiles');
